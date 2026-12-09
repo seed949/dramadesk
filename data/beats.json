@@ -1,0 +1,58 @@
+[
+  {
+    "id": "sacrifice-hook",
+    "name": "Sacrifice Hook",
+    "when": "Opening scenes (preview, scenes 1-2)",
+    "description": "Open on a quiet sacrifice or injustice: the wife gives without being seen, the husband belittles or does not notice.",
+    "example": "EXTREME CLOSE-UP INSERT: Nadia's fingers tighten around a cold teacup she poured an hour ago."
+  },
+  {
+    "id": "short-confrontation",
+    "name": "Short Confrontation",
+    "when": "Middle scenes",
+    "description": "A short confrontation: sharp dialogue, one or two lines per scene, over-the-shoulder framing, hard cut between faces.",
+    "example": "EXTREME CLOSE-UP INSERT: Sinta's hand stops stirring the tea mid-circle."
+  },
+  {
+    "id": "third-person-twist",
+    "name": "Twist Through a Third Person",
+    "when": "Late scenes",
+    "description": "The truth comes out through a third person, never through a confession speech.",
+    "example": "EXTREME CLOSE-UP INSERT: Rudi laughs and repeats the story Fajar told at the office."
+  },
+  {
+    "id": "object-twist",
+    "name": "Twist Through an Object",
+    "when": "Late scenes",
+    "description": "The truth comes out through an object that returns in another scene: a prop that proves the story is real.",
+    "example": "EXTREME CLOSE-UP INSERT: the same cold teacup, now with lipstick on the rim that is not Nadia's."
+  },
+  {
+    "id": "silent-reaction",
+    "name": "Silent Reaction Shot",
+    "when": "Any scene with a hard line",
+    "description": "Do not force lip-sync on a hard line. Deliver it as calm voice-over on a reaction shot of the listener, lips not moving.",
+    "example": "EXTREME CLOSE-UP INSERT: Nadia's eyes in the mirror, not really seeing herself."
+  },
+  {
+    "id": "echo-hook",
+    "name": "Echo Hook",
+    "when": "Final scene",
+    "description": "Echo the hook line from the middle of the episode in the last scene, so the episode closes on the same wound.",
+    "example": "EXTREME CLOSE-UP INSERT: Fajar's sleeping back in the dark; Nadia's hand does not reach for him."
+  },
+  {
+    "id": "viewer-question-close",
+    "name": "Viewer Question Close",
+    "when": "End of the episode",
+    "description": "Close with a question to the viewers, never with a moral lecture.",
+    "example": "On-screen card: \"If you were Nadia, would you ask, or stay silent?\""
+  },
+  {
+    "id": "close-up-insert",
+    "name": "Extreme Close-Up Insert",
+    "when": "Every scene, exactly one",
+    "description": "Every scene needs exactly one extreme close-up insert: one small physical action or prop detail that tells the story without dialogue.",
+    "example": "EXTREME CLOSE-UP INSERT: a spoonful of food placed on Sinta's plate while Nadia's own plate stays empty."
+  }
+]
