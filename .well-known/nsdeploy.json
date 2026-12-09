@@ -1,0 +1,18 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "dramadesk",
+        "dramadesk_assistant"
+      ],
+      "front_man": "dramadesk_assistant",
+      "network": "dramadesk",
+      "url": "dramadesk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}

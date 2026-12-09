@@ -1,0 +1,144 @@
+{
+  "template": {
+    "previewSeconds": 7,
+    "sceneSeconds": 10,
+    "sceneCount": 12,
+    "totalSeconds": 127,
+    "format": "Vertical 9:16, realistic AI video, camera 100% static, hard cuts, dialogue in Indonesian, no background music.",
+    "preview": {
+      "id": "preview",
+      "title": "Preview — 'SEBELUMNYA...' (7 seconds)",
+      "location": "Bedroom door, home",
+      "description": "A 7-second recap of the previous episode's ending, with a burned-in 'SEBELUMNYA...' label."
+    },
+    "scenes": [
+      {
+        "id": "scene-1",
+        "title": "Scene 1",
+        "location": "Dining room, home",
+        "time": "Morning",
+        "slot": "Hook: the sacrifice or injustice, shown not told."
+      },
+      {
+        "id": "scene-2",
+        "title": "Scene 2",
+        "location": "Dining room / kitchen, home",
+        "time": "Morning",
+        "slot": "Pressure: Nadia pushes, Sinta dodges."
+      },
+      {
+        "id": "scene-3",
+        "title": "Scene 3",
+        "location": "Dining room, home",
+        "time": "Morning",
+        "slot": "Fajar enters; the triangle is visible in one frame."
+      },
+      {
+        "id": "scene-4",
+        "title": "Scene 4",
+        "location": "Office",
+        "time": "Midday",
+        "slot": "Quiet beat: Fajar alone, no dialogue or one short line."
+      },
+      {
+        "id": "scene-5",
+        "title": "Scene 5",
+        "location": "Terrace, home",
+        "time": "Afternoon",
+        "slot": "Warmth in the wrong place: Fajar and Sinta at ease."
+      },
+      {
+        "id": "scene-6",
+        "title": "Scene 6",
+        "location": "Living room, home",
+        "time": "Afternoon",
+        "slot": "Hook: Nadia watches from the window."
+      },
+      {
+        "id": "scene-7",
+        "title": "Scene 7",
+        "location": "Living room, home",
+        "time": "Afternoon",
+        "slot": "Nadia pretends to be busy; the mask slips."
+      },
+      {
+        "id": "scene-8",
+        "title": "Scene 8",
+        "location": "Dining room, home",
+        "time": "Evening",
+        "slot": "Dinner for three: closeness on one side, silence on the other."
+      },
+      {
+        "id": "scene-9",
+        "title": "Scene 9",
+        "location": "Bedroom, home",
+        "time": "Night",
+        "slot": "Nadia in front of the mirror; Fajar does not see her."
+      },
+      {
+        "id": "scene-10",
+        "title": "Scene 10",
+        "location": "Bedroom, home",
+        "time": "Night",
+        "slot": "Short confrontation: the direct question."
+      },
+      {
+        "id": "scene-11",
+        "title": "Scene 11",
+        "location": "Bedroom, home",
+        "time": "Night",
+        "slot": "Nadia cannot sleep; the house is quiet."
+      },
+      {
+        "id": "scene-12",
+        "title": "Scene 12",
+        "location": "Bedroom, home",
+        "time": "Night",
+        "slot": "Echo hook: the closing line mirrors the middle hook."
+      }
+    ]
+  },
+  "themes": [
+    {
+      "id": "after-confession",
+      "title": "After the Confession",
+      "logline": "The morning after Sinta's confession in the car: Nadia does not know what was said, she only feels her husband slipping away.",
+      "hook": "Nadia waits at the dining table with tea gone cold.",
+      "conflict": "Nadia presses Sinta and Fajar for the truth; both dodge.",
+      "twist": "Nadia watches from the window: Fajar laughs freely with Sinta on the terrace.",
+      "closingQuestion": "That smile... it has not been for me for a long time."
+    },
+    {
+      "id": "silent-sacrifice",
+      "title": "A Wife's Silent Sacrifice",
+      "logline": "Nadia pays for everything in silence while Fajar thinks the money comes from nowhere.",
+      "hook": "Nadia sells her own things so the house keeps running.",
+      "conflict": "Fajar mocks the small money Nadia brings home.",
+      "twist": "A third person reveals whose money paid the bills all along.",
+      "closingQuestion": "If you were Nadia, would you tell him, or keep paying in silence?"
+    },
+    {
+      "id": "third-person-truth",
+      "title": "The Third Person's Truth",
+      "logline": "Rudi brags at the office about what Fajar told him, and the story reaches Nadia through someone else.",
+      "hook": "Fajar smiles alone at his office screen.",
+      "conflict": "Nadia hears a version of her own marriage from a stranger.",
+      "twist": "Rudi, joking, repeats Fajar's words back to Nadia.",
+      "closingQuestion": "Who should Nadia believe: her husband, or his friend?"
+    },
+    {
+      "id": "seven-years-apart",
+      "title": "Seven Years, Growing Apart",
+      "logline": "Seven years of marriage, no children, and a husband who is happier with someone else in the house.",
+      "hook": "Nadia lies awake counting seven years in the dark.",
+      "conflict": "Every small kindness Fajar gives Sinta is one Nadia stopped receiving.",
+      "twist": "An object from their wedding day shows how far they have drifted.",
+      "closingQuestion": "Seven years... why does it feel like I am getting further away?"
+    }
+  ],
+  "houseRules": {
+    "home": "Modern luxury house: large dining room with a wooden table and candles, living room with a cream sofa, marble floor, big windows with a night city view.",
+    "office": "Fajar's modern office.",
+    "cafe": "Cafe where the office friends hang out."
+  }
+}

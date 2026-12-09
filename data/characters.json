@@ -1,0 +1,99 @@
+[
+  {
+    "id": "fajar",
+    "name": "Fajar",
+    "age": 33,
+    "role": "Nadia's husband, office worker",
+    "heightCm": 175,
+    "build": "lean",
+    "hair": "short neat black hair",
+    "face": "clean-shaven, sharp defined jawline, clear striking eyes, tired eyes with slight dark circles",
+    "skin": "medium tan skin",
+    "outfit": {
+      "office": "crisp white office shirt with a loosened dark tie and dark trousers",
+      "home": "dark polo shirt and dark trousers"
+    },
+    "signatureProp": "loosened dark tie at the office",
+    "traits": [
+      "hard-working",
+      "stressed",
+      "avoids conflict",
+      "feels guilty but does not dare to be honest",
+      "desperately wants a child"
+    ],
+    "voice": "calm low voice, speaks slowly when stressed",
+    "lockedBlock": "Fajar, a strikingly handsome and gentlemanly 33-year-old Indonesian man, 175 cm, lean build, short neat black hair, clean-shaven, sharp defined jawline, clear striking eyes, smooth skin, refined elegant features, calm confident demeanor, tired eyes with slight dark circles, medium tan skin. He wears a crisp white office shirt with a loosened dark tie and dark trousers at work; at home a dark polo shirt and dark trousers. Calm low voice, speaks slowly when stressed."
+  },
+  {
+    "id": "nadia",
+    "name": "Nadia",
+    "age": 30,
+    "role": "Fajar's wife, homemaker",
+    "heightCm": 160,
+    "build": "slender",
+    "hair": "long black hair past her shoulders",
+    "face": "innocent caring face, soft gentle warm eyes, kind pure expression",
+    "skin": "fair-medium skin",
+    "outfit": {
+      "home": "simple plain cream blouse and a long simple grey skirt",
+      "out": "modest soft-coloured dress"
+    },
+    "signatureProp": "cold tea left untouched on the dining table",
+    "traits": [
+      "loving",
+      "patient",
+      "sensitive to changes in her husband",
+      "strong in the end",
+      "loyal but not naive"
+    ],
+    "voice": "soft warm voice, speaks gently, breaks when emotional",
+    "lockedBlock": "Nadia, a 30-year-old Indonesian woman, 160 cm, slender, long black hair past her shoulders, innocent caring face, soft gentle warm eyes, kind pure expression, fair-medium skin. She wears a simple plain cream blouse and a long simple grey skirt at home. Soft warm voice, speaks gently, breaks when emotional."
+  },
+  {
+    "id": "sinta",
+    "name": "Sinta",
+    "age": 25,
+    "role": "Nadia's cousin, fresh graduate, living with Fajar and Nadia",
+    "heightCm": 158,
+    "build": "slim",
+    "hair": "shoulder-length black hair",
+    "face": "bright cheerful face, big warm eyes",
+    "skin": "light-medium skin",
+    "outfit": {
+      "home": "light blue denim jacket, white T-shirt, jeans and white sneakers",
+      "out": "light blue denim jacket, white T-shirt, jeans and white sneakers"
+    },
+    "signatureProp": "white sneakers",
+    "traits": [
+      "cheerful",
+      "innocent",
+      "close to Fajar"
+    ],
+    "addressNote": "Sinta calls Nadia \"Mbak\", never \"Kak\".",
+    "lockedBlock": "Sinta, a 25-year-old Indonesian woman, 158 cm, slim, shoulder-length black hair, bright cheerful face, big warm eyes, fresh youthful expression, light-medium skin. She wears a casual light blue denim jacket over a white T-shirt and jeans, hair neatly styled, light makeup. She calls Nadia \"Mbak\"."
+  },
+  {
+    "id": "rudi",
+    "name": "Rudi",
+    "age": 34,
+    "role": "Fajar's office friend, bad influence",
+    "heightCm": null,
+    "build": "slightly heavy build",
+    "hair": "short spiky black hair",
+    "face": "playful smug grin",
+    "skin": "medium skin",
+    "outfit": {
+      "office": "light blue office shirt with rolled-up sleeves, no tie, black watch on his left wrist",
+      "home": "light blue shirt with rolled-up sleeves, no tie, black watch on his left wrist"
+    },
+    "signatureProp": "black watch on his left wrist",
+    "traits": [
+      "loud",
+      "jokey",
+      "provocative",
+      "treats cheating as normal"
+    ],
+    "voice": "loud playful voice, teasing tone, laughs easily",
+    "lockedBlock": "Rudi, a 34-year-old Indonesian man, slightly heavy build, short spiky black hair, playful smug grin, medium skin. He wears a light blue office shirt with rolled-up sleeves, no tie, and a black watch on his left wrist. Loud playful voice, teasing tone, laughs easily."
+  }
+]
