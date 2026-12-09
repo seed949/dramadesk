@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="DramaDesk: an agentic studio for 60-second Indonesian family dramas. Pick a theme, structure the episode, write short dialogue, check continuity against the locked character sheet, and export the outline.">
+<title>DramaDesk — Indonesian Short-Drama Studio</title>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#">Drama<span>Desk</span></a>
+  <nav aria-label="Main navigation"><a href="#episode">Episode</a><a href="#characters">Characters</a><a href="#beats">Beats</a><a href="#continuity">Continuity</a><a href="#export">Export</a><a href="#assistant">Ask the assistant</a></nav>
+</header>
+<main>
+  <section class="intro" aria-labelledby="welcome">
+    <p class="eyebrow">Indonesian family drama · 60 seconds · 9:16</p>
+    <h1 id="welcome">One slip breaks the spell.<br>Keep every episode in character.</h1>
+    <p>DramaDesk is a studio for creators of Indonesian short family dramas. Pick a theme, structure the 7-second preview and 12 scenes, write dialogue of at most 12 words a line, and let the deterministic Continuity Checker catch the outfit, address, and prop mistakes your viewers would catch first.</p>
+    <p id="demo-note" class="demo-note">No video is generated here and nothing is posted anywhere. The studio works on the outline on this page; the assistant only reads it and edits it when you ask.</p>
+    <p id="partner-note">Character facts can also be checked with our partner <a href="https://seed949.github.io/character-sheet-desk/">Character Sheet Desk</a>, which keeps the locked character sheet.</p>
+  </section>
+
+  <section id="episode" aria-labelledby="episode-heading">
+    <h2 id="episode-heading">1 · Episode theme</h2>
+    <label for="theme-select">Episode theme</label>
+    <select id="theme-select">
+      <option value="after-confession">After the Confession</option>
+      <option value="silent-sacrifice">A Wife's Silent Sacrifice</option>
+      <option value="third-person-truth">The Third Person's Truth</option>
+      <option value="seven-years-apart">Seven Years, Growing Apart</option>
+    </select>
+    <button id="theme-apply" type="button">Use this theme</button>
+    <p id="theme-logline" class="muted"></p>
+  </section>
+
+  <section id="episode-structure" aria-labelledby="structure-heading">
+    <h2 id="structure-heading">2 · Episode structure</h2>
+    <p>Preview (7 seconds) + 12 scenes × 10 seconds. Dialogue only, no background music. Camera 100% static, hard cuts. Edit the action and the extreme close-up insert of any scene; the outline updates as you type.</p>
+    <div id="structure-list" class="scene-list"></div>
+  </section>
+
+  <section aria-labelledby="dialogue-heading">
+    <h2 id="dialogue-heading">3 · Dialogue per scene</h2>
+    <p>Dialogue in Indonesian, with an English gloss. At most 12 words per line — 5 to 8 is ideal. Edit a line and the continuity check will flag it if it runs long.</p>
+    <div id="dialogue-panels" class="dialogue-list"></div>
+  </section>
+
+  <section id="characters" aria-labelledby="characters-heading">
+    <h2 id="characters-heading">Character sheet (locked)</h2>
+    <p>These four characters do not change across episodes: same age, height, hair, outfit, and story prop. The Continuity Checker measures every draft against this sheet.</p>
+    <div id="character-sheets" class="card-grid"></div>
+  </section>
+
+  <section id="beats" aria-labelledby="beats-heading">
+    <h2 id="beats-heading">Beat library</h2>
+    <p>Story beats in the Zefan Raka style: a sacrifice hook, a short confrontation, a twist through a third person or an object, and a closing question to the viewers. Every scene carries exactly one extreme close-up insert.</p>
+    <div id="beat-library" class="card-grid"></div>
+  </section>
+
+  <section id="continuity" aria-labelledby="continuity-heading">
+    <h2 id="continuity-heading">4 · Continuity check</h2>
+    <p>The checker is plain code, not a model: it runs with no key at all. It checks outfits per character and location, how Sinta addresses Nadia, heights, hair and ages, story props, and dialogue length — and offers a one-click fix for each finding.</p>
+    <button id="run-check" type="button">Run continuity check</button>
+    <p id="continuity-status" role="status" class="muted"></p>
+    <div id="continuity-results" class="finding-list"></div>
+  </section>
+
+  <section aria-labelledby="draft-heading">
+    <h2 id="draft-heading">Draft text</h2>
+    <p>Paste or write a free-form draft here. The checker reads it together with the structured scenes above. Saving replaces the draft text; you can undo it by editing this box.</p>
+    <label for="draft-text">Draft text</label>
+    <textarea id="draft-text" rows="6"></textarea>
+    <button id="draft-save" type="button">Save draft text</button>
+    <p id="draft-status" role="status" class="muted"></p>
+  </section>
+
+  <section id="export" aria-labelledby="export-heading">
+    <h2 id="export-heading">5 · Export outline</h2>
+    <p>Your outline as Markdown: theme, preview, all 12 scenes with dialogue and inserts, and any draft notes.</p>
+    <pre id="outline-output"></pre>
+    <button id="export-download" type="button">Download outline (.md)</button>
+    <button id="export-copy" type="button">Copy outline</button>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Ask DramaDesk</h2>
+    <p>Ask the assistant to build an episode structure from a theme, write or tighten dialogue, check continuity and apply a fix, or export the outline. It can also ask Character Sheet Desk for the locked character sheet.</p>
+    <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+</main>
+<footer>DramaDesk · MIT licensed · An open agentic website for the Open Agentic Web challenge. The assistant runs in your browser on your own LLM key (BYOK, hosted Otari by default). Character Sheet Desk is a separate site built by a partner team.</footer>
+</body>
+</html>
