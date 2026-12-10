@@ -60,6 +60,14 @@ export class App {
   }
 
   /**
+   * Copy plain JSON data, so callers get their own object and cannot mutate
+   * the page's state through the returned value.
+   */
+  static deepCopy(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  /**
    * Collapse the white space in page text, as a reader sees it.
    */
   static plain(text) {
@@ -251,12 +259,12 @@ export class App {
       theme: this.theme,
       themeTitle: (THEMES.find((t) => t.id === this.theme) || THEMES[0]).title,
       themes: THEMES.map((t) => ({ id: t.id, title: t.title, logline: t.logline })),
-      template: JSON.parse(JSON.stringify(EPISODE_TEMPLATE)),
-      draft: JSON.parse(JSON.stringify(this.draft)),
+      template: App.deepCopy(EPISODE_TEMPLATE),
+      draft: App.deepCopy(this.draft),
       draftText: this.draft.draftText,
-      characters: JSON.parse(JSON.stringify(CHARACTERS)),
-      beats: JSON.parse(JSON.stringify(BEATS)),
-      findings: JSON.parse(JSON.stringify(this.findings)),
+      characters: App.deepCopy(CHARACTERS),
+      beats: App.deepCopy(BEATS),
+      findings: App.deepCopy(this.findings),
       version: this.version,
       outlineMarkdown: buildOutlineMarkdown(this.draft),
       pageFacts: {
@@ -288,6 +296,15 @@ export class App {
   }
 
   /**
+   * Find one scene by id: the preview, or one of the twelve scenes.
+   * Returns undefined when no scene has that id.
+   */
+  findScene(sceneId) {
+    return sceneId === "preview" ? this.draft.preview
+      : this.draft.scenes.find((s) => s.id === sceneId);
+  }
+
+  /**
    * Edit one scene field (action or insert).
    */
   updateSceneField(sceneId, field, value) {
@@ -297,8 +314,7 @@ export class App {
     if (typeof value !== "string" || value.length > App.MAX_FIELD) {
       return App.refusal(`Keep the ${field} under ${App.MAX_FIELD} characters.`, field);
     }
-    const scene = sceneId === "preview" ? this.draft.preview
-      : this.draft.scenes.find((s) => s.id === sceneId);
+    const scene = this.findScene(sceneId);
     if (!scene) return App.refusal(`There is no scene with the id "${sceneId}".`, "scene");
     scene[field] = value;
     this.version += 1;
@@ -313,8 +329,7 @@ export class App {
     if (typeof value !== "string" || !value.trim() || value.length > App.MAX_FIELD) {
       return App.refusal("Give a dialogue line of 1 to 5000 characters.", "line");
     }
-    const scene = sceneId === "preview" ? this.draft.preview
-      : this.draft.scenes.find((s) => s.id === sceneId);
+    const scene = this.findScene(sceneId);
     if (!scene) return App.refusal(`There is no scene with the id "${sceneId}".`, "scene");
     const d = (scene.dialogue || [])[lineIndex];
     if (!d) return App.refusal(`There is no dialogue line ${lineIndex} in ${sceneId}.`, "line");
@@ -362,7 +377,7 @@ export class App {
     }
     this.findings = checkContinuity(this.draft);
     this.renderFindings();
-    return { ok: true, findings: JSON.parse(JSON.stringify(this.findings)), count: this.findings.length, version: this.version };
+    return { ok: true, findings: App.deepCopy(this.findings), count: this.findings.length, version: this.version };
   }
 
   /**
@@ -386,7 +401,7 @@ export class App {
       applicable: true,
       before: finding.found,
       after: finding.fix.replacement,
-      finding: JSON.parse(JSON.stringify(finding)),
+      finding: App.deepCopy(finding),
       version: this.version,
     };
   }
@@ -410,6 +425,9 @@ export class App {
       after: preview.after,
       expected: preview.finding.expected,
       version: this.version,
+      // The finding itself, so applyFix reuses this check instead of running
+      // the checker a second time on a draft that has not changed since.
+      finding: preview.finding,
     };
   }
 
@@ -420,9 +438,7 @@ export class App {
   applyFix(fixId, expectedVersion) {
     const check = this.checkFix(fixId, expectedVersion);
     if (check.refusal) return App.refusal(check.refusal, "expectedVersion");
-    const findings = checkContinuity(this.draft);
-    const finding = findings.find((f) => f.id === fixId);
-    if (!finding) return App.refusal(`There is no fix "${fixId}" in the current draft.`, "fix_id");
+    const finding = check.finding;
     const applied = applyFixToDraft(this.draft, finding);
     if (!applied.ok) return App.refusal(applied.reason, "fix_id");
     this.draft = applied.draft;
