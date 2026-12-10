@@ -3,6 +3,11 @@
 // The page needs the mount markup from assistant-section.html.
 // reviewDetails() below uses App, the class the page script exports. This is the URL
 // index.html loads it from, so both share the one page object.
+//
+// Twin file: character-sheet-desk/site.js is the same mount machinery, kept as a
+// separate copy because each site is its own repo and must stand alone. Only
+// GREETING, DIALOGS and reviewDetails() differ per site; change the shared
+// machinery (start, review, consent, dialog, focus) in both files at once.
 import { App } from "./script.js";
 
 /**
