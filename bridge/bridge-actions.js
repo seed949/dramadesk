@@ -122,11 +122,12 @@ class BridgeActions {
         },
       },
       execute: (args) => {
+        const fallback = defaultDraft("after-confession");
         const draft = args.draft_text
           ? { scenes: [], draftText: args.draft_text }
-          : defaultDraft("after-confession");
+          : fallback;
         const findings = checkContinuity(draft);
-        return { findings, count: findings.length, outlineMarkdown: buildOutlineMarkdown(defaultDraft("after-confession")) };
+        return { findings, count: findings.length, outlineMarkdown: buildOutlineMarkdown(fallback) };
       },
     };
   }
