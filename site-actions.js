@@ -84,7 +84,10 @@ class SiteActions {
       description: "Read the beat library: the Zefan Raka story beats (sacrifice hook, short confrontation, twist through a third person or an object, silent reaction shot, echo hook, viewer question close, extreme close-up insert), each with when to use it and a physical example. Call it before planning or judging an episode structure.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
-      execute: () => ({ beats: App.page.getState().beats, version: App.page.getState().version }),
+      execute: () => {
+        const state = App.page.getState();
+        return { beats: state.beats, version: state.version };
+      },
     };
   }
 
