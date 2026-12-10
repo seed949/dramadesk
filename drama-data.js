@@ -380,6 +380,17 @@ function splitSentences(text) {
 }
 
 /**
+ * Match one forbidden phrase in a sentence and describe the finding it is.
+ * The match itself is the found text; the caller supplies what the locked
+ * sheet expects instead and the one-word fix. Returns null when clean.
+ */
+function patternHit(sentence, pattern, expected, suggestion, replacement) {
+  const m = sentence.match(pattern);
+  if (!m) return null;
+  return { found: m[0], expected, suggestion, replacement };
+}
+
+/**
  * Deterministic Continuity Checker. Pure code, no key, no model.
  * Checks a draft against the locked character sheet.
  *
@@ -407,141 +418,134 @@ export function checkContinuity(draft) {
     });
   };
 
+  // One row per sentence rule, in the order findings are reported. Two kinds:
+  // a forbidden-phrase row ({pattern, expected, suggestion, replacement}),
+  // where the three texts take the character so they track the locked sheet
+  // instead of copying it; and a bespoke row ({check}) for rules no single
+  // phrase captures (swapped relationships, heights, ages, self-identification).
+  // Adding a rule is adding one row here, not another branch in the checker.
+  const SENTENCE_RULES = [
+    { rule: "outfit", characters: ["sinta"],
+      pattern: /\b(red dress|dress|gown|hijab|high heels)\b/i,
+      expected: (c) => c.outfit.home,
+      suggestion: (c) => `Sinta never wears a dress or a hijab. Her locked outfit is a ${c.outfit.home}.`,
+      replacement: (c) => c.outfit.home },
+    { rule: "outfit", characters: ["nadia"],
+      pattern: /\b(hijab|red blazer)\b/i,
+      expected: (c) => c.outfit.home,
+      suggestion: (c) => `Nadia never wears a hijab or a red blazer at home. Her locked home outfit is a ${c.outfit.home}.`,
+      replacement: (c) => c.outfit.home },
+    { rule: "outfit", characters: ["fajar"], when: (t) => t.locationKind === "home",
+      pattern: /\b(tie|dasi|suit|blazer)\b/i,
+      expected: (c) => c.outfit.home,
+      suggestion: (c) => `At home Fajar wears a ${c.outfit.home}. A tie or a suit belongs to the office.`,
+      replacement: () => "dark polo shirt" },
+    { rule: "outfit", characters: ["fajar"], when: (t) => t.locationKind === "office",
+      pattern: /\bpolo\b/i,
+      expected: (c) => c.outfit.office,
+      suggestion: () => "At the office Fajar wears a crisp white shirt with a loosened dark tie. A polo shirt is what he wears at home.",
+      replacement: () => "white shirt with a loosened dark tie" },
+    { rule: "outfit", characters: ["rudi"],
+      pattern: /\btie\b/i,
+      expected: () => "no tie, light blue shirt with rolled-up sleeves",
+      suggestion: () => "Rudi never wears a tie. His locked outfit is a light blue shirt with rolled-up sleeves and no tie.",
+      replacement: () => "no tie" },
+    { rule: "greeting", characters: ["sinta"],
+      pattern: /\bKak\b/i,
+      expected: () => "\"Mbak\"",
+      suggestion: () => "Sinta calls Nadia \"Mbak\", never \"Kak\".",
+      replacement: () => "Mbak" },
+    { rule: "relationship",
+      check: (s) => {
+        const rel = s.match(/\b(Nadia)\b[^.]{0,50}?\bcousin of Sinta\b/i)
+          || s.match(/\b(Fajar)\b[^.]{0,50}?\b(husband of Sinta|married to Sinta)\b/i)
+          || s.match(/\b(Sinta)\b[^.]{0,50}?\b(wife of Fajar|married to Fajar)\b/i);
+        if (!rel) return null;
+        return { found: rel[0],
+          expected: "Sinta is Nadia's cousin; Fajar is Nadia's husband.",
+          suggestion: "The relationship is swapped: Sinta is Nadia's cousin, and Fajar is Nadia's husband, not Sinta's.",
+          replacement: "Sinta, Nadia's cousin" };
+      } },
+    { rule: "physical",
+      check: (s, c) => {
+        if (!c.heightCm) return null;
+        const m = s.match(/(\d{2,3})\s*cm/);
+        if (!m || Number(m[1]) === c.heightCm) return null;
+        return { found: m[0],
+          expected: `${c.heightCm} cm`,
+          suggestion: `${c.name} is ${c.heightCm} cm tall in the locked character sheet, not ${m[1]} cm.`,
+          replacement: `${c.heightCm} cm` };
+      } },
+    { rule: "physical",
+      check: (s, c) => {
+        const ageMatch = s.match(/(\d{2})-year-old|aged (\d{2})|(\d{2}) years old|,\s*(\d{2})\b/);
+        if (!ageMatch) return null;
+        const age = Number(ageMatch[1] || ageMatch[2] || ageMatch[3] || ageMatch[4]);
+        if (age === c.age) return null;
+        return { found: ageMatch[0],
+          expected: `${c.age} years old`,
+          suggestion: `${c.name} is ${c.age} in the locked character sheet, not ${age}.`,
+          replacement: `${c.age} years old` };
+      } },
+    { rule: "physical", characters: ["fajar", "rudi"],
+      pattern: /\blong hair\b/i,
+      expected: (c) => c.hair,
+      suggestion: (c) => `${c.name} has ${c.hair} in the locked character sheet.`,
+      replacement: (c) => c.hair },
+    { rule: "physical", characters: ["nadia"],
+      pattern: /\bshort hair\b/i,
+      expected: (c) => c.hair,
+      suggestion: (c) => `Nadia has ${c.hair} in the locked character sheet.`,
+      replacement: (c) => c.hair },
+    { rule: "physical", characters: ["sinta"],
+      pattern: /\blong hair past (her|his) shoulders\b/i,
+      expected: (c) => c.hair,
+      suggestion: (c) => `Sinta has ${c.hair} in the locked character sheet, not long hair past her shoulders.`,
+      replacement: (c) => c.hair },
+    { rule: "physical",
+      pattern: /\b(blonde|blond|brown|red) hair\b/i,
+      expected: () => "black hair",
+      suggestion: (c) => `${c.name} has black hair in the locked character sheet.`,
+      replacement: () => "black hair" },
+    { rule: "prop", characters: ["rudi"],
+      check: (s) => {
+        const m = s.match(/watch[^.]{0,60}?\bright\b/i)
+          || s.match(/\bright (wrist|hand)[^.]{0,40}?watch/i);
+        if (!m) return null;
+        return { found: m[0],
+          expected: "black watch on his left wrist",
+          suggestion: "Rudi wears his black watch on his left wrist, never the right.",
+          replacement: "black watch on his left wrist" };
+      } },
+    { rule: "relationship",
+      check: (s, c) => {
+        const selfId = s.match(/\bI am (Fajar|Nadia|Sinta|Rudi)\b/i);
+        if (!selfId || selfId[1].toLowerCase() === c.id) return null;
+        return { found: selfId[0],
+          expected: `the speaker is ${c.name}`,
+          suggestion: `The line is spoken by ${c.name}, so it cannot say "I am ${selfId[1]}".`,
+          replacement: `I am ${c.name}` };
+      } },
+  ];
+
   // Check one sentence of prose against the character rules.
   // `attributed` are the character ids the sentence is about (mentioned names, plus
-  // the dialogue speaker when the sentence is a dialogue line).
+  // the dialogue speaker when the sentence is a dialogue line). Each character
+  // runs every rule in table order, so the findings keep the order the old
+  // branch-per-character code produced.
   const checkSentence = (sentence, attributed, scene, target) => {
     for (const charId of attributed) {
       const c = CHARACTER_BY_ID[charId];
       if (!c) continue;
-      // (a) Outfit wrong for the character / location.
-      if (charId === "sinta") {
-        const m = sentence.match(/\b(red dress|dress|gown|hijab|high heels)\b/i);
-        if (m) {
-          add("outfit", "sinta", scene, m[0],
-            "light blue denim jacket, white T-shirt, jeans and white sneakers",
-            "Sinta never wears a dress or a hijab. Her locked outfit is a light blue denim jacket, white T-shirt, jeans and white sneakers.",
-            { search: m[0], replacement: "light blue denim jacket, white T-shirt, jeans and white sneakers", target });
-        }
-      }
-      if (charId === "nadia") {
-        const m = sentence.match(/\b(hijab|red blazer)\b/i);
-        if (m) {
-          add("outfit", "nadia", scene, m[0],
-            "simple plain cream blouse and a long simple grey skirt",
-            "Nadia never wears a hijab or a red blazer at home. Her locked home outfit is a simple plain cream blouse and a long simple grey skirt.",
-            { search: m[0], replacement: "simple plain cream blouse and a long simple grey skirt", target });
-        }
-      }
-      if (charId === "fajar" && target.locationKind === "home") {
-        const m = sentence.match(/\b(tie|dasi|suit|blazer)\b/i);
-        if (m) {
-          add("outfit", "fajar", scene, m[0],
-            "dark polo shirt and dark trousers",
-            "At home Fajar wears a dark polo shirt and dark trousers. A tie or a suit belongs to the office.",
-            { search: m[0], replacement: "dark polo shirt", target });
-        }
-      }
-      if (charId === "fajar" && target.locationKind === "office") {
-        const m = sentence.match(/\bpolo\b/i);
-        if (m) {
-          add("outfit", "fajar", scene, m[0],
-            "crisp white office shirt with a loosened dark tie and dark trousers",
-            "At the office Fajar wears a crisp white shirt with a loosened dark tie. A polo shirt is what he wears at home.",
-            { search: m[0], replacement: "white shirt with a loosened dark tie", target });
-        }
-      }
-      if (charId === "rudi") {
-        const m = sentence.match(/\btie\b/i);
-        if (m) {
-          add("outfit", "rudi", scene, m[0],
-            "no tie, light blue shirt with rolled-up sleeves",
-            "Rudi never wears a tie. His locked outfit is a light blue shirt with rolled-up sleeves and no tie.",
-            { search: m[0], replacement: "no tie", target });
-        }
-      }
-      // (b) Wrong address: Sinta calls Nadia "Kak" instead of "Mbak".
-      if (charId === "sinta") {
-        const m = sentence.match(/\bKak\b/i);
-        if (m) {
-          add("greeting", "sinta", scene, m[0],
-            "\"Mbak\"",
-            "Sinta calls Nadia \"Mbak\", never \"Kak\".",
-            { search: m[0], replacement: "Mbak", target });
-        }
-      }
-      // (b) Name / relationship swapped.
-      const rel = sentence.match(/\b(Nadia)\b[^.]{0,50}?\bcousin of Sinta\b/i)
-        || sentence.match(/\b(Fajar)\b[^.]{0,50}?\b(husband of Sinta|married to Sinta)\b/i)
-        || sentence.match(/\b(Sinta)\b[^.]{0,50}?\b(wife of Fajar|married to Fajar)\b/i);
-      if (rel) {
-        add("relationship", charId, scene, rel[0],
-          "Sinta is Nadia's cousin; Fajar is Nadia's husband.",
-          "The relationship is swapped: Sinta is Nadia's cousin, and Fajar is Nadia's husband, not Sinta's.",
-          { search: rel[0], replacement: "Sinta, Nadia's cousin", target });
-      }
-      // (c) Physical traits contradict the locked sheet.
-      if (c.heightCm) {
-        const m = sentence.match(/(\d{2,3})\s*cm/);
-        if (m && Number(m[1]) !== c.heightCm) {
-          add("physical", charId, scene, m[0],
-            `${c.heightCm} cm`,
-            `${c.name} is ${c.heightCm} cm tall in the locked character sheet, not ${m[1]} cm.`,
-            { search: m[0], replacement: `${c.heightCm} cm`, target });
-        }
-      }
-      const ageMatch = sentence.match(/(\d{2})-year-old|aged (\d{2})|(\d{2}) years old|,\s*(\d{2})\b/);
-      if (ageMatch) {
-        const age = Number(ageMatch[1] || ageMatch[2] || ageMatch[3] || ageMatch[4]);
-        if (age !== c.age) {
-          add("physical", charId, scene, ageMatch[0],
-            `${c.age} years old`,
-            `${c.name} is ${c.age} in the locked character sheet, not ${age}.`,
-            { search: ageMatch[0], replacement: `${c.age} years old`, target });
-        }
-      }
-      if ((charId === "fajar" || charId === "rudi") && /\blong hair\b/i.test(sentence)) {
-        const m = sentence.match(/\blong hair\b/i);
-        add("physical", charId, scene, m[0], c.hair,
-          `${c.name} has ${c.hair} in the locked character sheet.`,
-          { search: m[0], replacement: c.hair, target });
-      }
-      if (charId === "nadia" && /\bshort hair\b/i.test(sentence)) {
-        const m = sentence.match(/\bshort hair\b/i);
-        add("physical", charId, scene, m[0], c.hair,
-          "Nadia has long black hair past her shoulders in the locked character sheet.",
-          { search: m[0], replacement: c.hair, target });
-      }
-      if (charId === "sinta" && /\blong hair past (her|his) shoulders\b/i.test(sentence)) {
-        const m = sentence.match(/\blong hair past (her|his) shoulders\b/i);
-        add("physical", charId, scene, m[0], c.hair,
-          "Sinta has shoulder-length black hair in the locked character sheet, not long hair past her shoulders.",
-          { search: m[0], replacement: c.hair, target });
-      }
-      const hairColour = sentence.match(/\b(blonde|blond|brown|red) hair\b/i);
-      if (hairColour) {
-        add("physical", charId, scene, hairColour[0], "black hair",
-          `${c.name} has black hair in the locked character sheet.`,
-          { search: hairColour[0], replacement: "black hair", target });
-      }
-      // (d) Story prop wrong: Rudi's watch must be on his LEFT wrist.
-      if (charId === "rudi") {
-        const m = sentence.match(/watch[^.]{0,60}?\bright\b/i)
-          || sentence.match(/\bright (wrist|hand)[^.]{0,40}?watch/i);
-        if (m) {
-          add("prop", "rudi", scene, m[0],
-            "black watch on his left wrist",
-            "Rudi wears his black watch on his left wrist, never the right.",
-            { search: m[0], replacement: "black watch on his left wrist", target });
-        }
-      }
-      // (d) Self-identification swapped: "I am <other character>".
-      const selfId = sentence.match(/\bI am (Fajar|Nadia|Sinta|Rudi)\b/i);
-      if (selfId && selfId[1].toLowerCase() !== charId) {
-        add("relationship", charId, scene, selfId[0],
-          `the speaker is ${c.name}`,
-          `The line is spoken by ${c.name}, so it cannot say "I am ${selfId[1]}".`,
-          { search: selfId[0], replacement: `I am ${c.name}`, target });
+      for (const rule of SENTENCE_RULES) {
+        if (rule.characters && !rule.characters.includes(charId)) continue;
+        if (rule.when && !rule.when(target)) continue;
+        const hit = rule.pattern
+          ? patternHit(sentence, rule.pattern, rule.expected(c), rule.suggestion(c), rule.replacement(c))
+          : rule.check(sentence, c, target);
+        if (!hit) continue;
+        add(rule.rule, charId, scene, hit.found, hit.expected, hit.suggestion,
+          { search: hit.found, replacement: hit.replacement, target });
       }
     }
   };
