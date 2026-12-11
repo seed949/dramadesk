@@ -1,6 +1,14 @@
 // DramaDesk data + deterministic Continuity Checker.
 // Pure module: no DOM, no network, no key. Imported by the page script (script.js)
 // and by the action bridge (bridge/bridge-actions.js), so both run the same rules.
+// The checker itself lives in community/continuity-checker.js (the standalone
+// component); this file supplies DramaDesk's sheet in that component's shape
+// and re-exports checkContinuity/applyFixToDraft with the same signatures.
+import {
+  checkContinuity as genericCheckContinuity,
+  applyFixToDraft as genericApplyFixToDraft,
+} from "./community/continuity-checker.js";
+
 // Facts copied from the locked character sheet
 // (~/workspace/goals/lynk-id-store-fixes-and-promotion/files/30-super-prompt-drama/karakter-sheet-fajar-nadia-rudi.md)
 // and from the Episode 9 script (ep9-naskah.md). Sinta's facts come from Seed's
@@ -356,308 +364,57 @@ export function countWords(text) {
   return String(text || "").trim().split(/\s+/).filter(Boolean).length;
 }
 
-function locationKind(location) {
-  const loc = String(location || "").toLowerCase();
-  if (/office|kantor/.test(loc)) return "office";
-  if (/home|dining|kitchen|living|bedroom|terrace|rumah|ruang|kamar/.test(loc)) return "home";
-  return "other";
-}
+// The Continuity Checker now lives in the standalone community component
+// (community/continuity-checker.js); this file only supplies DramaDesk's
+// sheet in that component's shape. One engine, two users: the studio page
+// (through the wrappers below) and any other site that drops the component
+// in. The rule data is sheet data, not checker code — the checker derives
+// every rule from it, so a sheet change can never leave the checker checking
+// the old values (design-notes.md D1, fixed again at the component level).
+// The mapping is exported so the component's differential tests can prove
+// the generic engine agrees with this sheet finding for finding.
+const GENERIC_EXTRA = {
+  fajar: {
+    forbiddenInContext: { home: ["tie", "dasi", "suit", "blazer"], office: ["polo"] },
+    relationships: { spouse: "nadia" },
+  },
+  nadia: {
+    neverWears: ["hijab", "red blazer"],
+    relationships: { spouse: "fajar", cousin: "sinta" },
+  },
+  sinta: {
+    neverWears: ["red dress", "dress", "gown", "hijab", "high heels"],
+    address: { calls: "nadia", use: "Mbak", never: ["Kak"] },
+    relationships: { cousin: "nadia" },
+  },
+  rudi: {
+    neverWears: [{ phrase: "tie", expected: "no tie, light blue shirt with rolled-up sleeves", replacement: "no tie" }],
+    props: [{ item: "watch", expected: "black watch on his left wrist", side: "left" }],
+    relationships: {},
+  },
+};
 
-function namesMentioned(text) {
-  const found = new Set();
-  const lower = String(text || "").toLowerCase();
-  for (const c of CHARACTERS) {
-    if (new RegExp(`\\b${c.name.toLowerCase()}\\b`).test(lower)) found.add(c.id);
-  }
-  return found;
-}
-
-function splitSentences(text) {
-  return String(text || "")
-    .split(/(?<=[.!?"])\s+|\n+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-/**
- * Match one forbidden phrase in a sentence and describe the finding it is.
- * The match itself is the found text; the caller supplies what the locked
- * sheet expects instead and the one-word fix. Returns null when clean.
- */
-function patternHit(sentence, pattern, expected, suggestion, replacement) {
-  const m = sentence.match(pattern);
-  if (!m) return null;
-  return { found: m[0], expected, suggestion, replacement };
-}
+export const GENERIC_CHARACTERS = CHARACTERS.map((c) => ({ ...c, ...(GENERIC_EXTRA[c.id] || {}) }));
 
 /**
  * Deterministic Continuity Checker. Pure code, no key, no model.
- * Checks a draft against the locked character sheet.
- *
- * :param draft: {theme?, themeTitle?, scenes?: [...], preview?, draftText?}
- *   A scene is {id, title, location, time, action, insert, dialogue: [{speaker, line}]}.
- * :return: Findings [{id, rule, character, scene, found, expected, suggestion, fix}]
- *   where fix is {search, replacement, target: {kind, scene, lineIndex, field}}.
- *   kind is "dialogue", "action" or "draftText"; field is "action"/"insert" for actions.
+ * Delegates to the community component; see community/continuity-checker.js
+ * for the rules. Same signature and finding shape as before, so the page,
+ * the site actions and the bridge call it unchanged.
  */
 export function checkContinuity(draft) {
-  const findings = [];
-  const counters = {};
-  const add = (rule, character, scene, found, expected, suggestion, fix) => {
-    const key = `${rule}-${character || "general"}-${scene}`;
-    counters[key] = (counters[key] || 0) + 1;
-    findings.push({
-      id: `${key}-${counters[key]}`,
-      rule,
-      character: character || null,
-      scene,
-      found,
-      expected,
-      suggestion,
-      fix,
-    });
-  };
-
-  // One row per sentence rule, in the order findings are reported. Two kinds:
-  // a forbidden-phrase row ({pattern, expected, suggestion, replacement}),
-  // where the three texts take the character so they track the locked sheet
-  // instead of copying it; and a bespoke row ({check}) for rules no single
-  // phrase captures (swapped relationships, heights, ages, self-identification).
-  // Adding a rule is adding one row here, not another branch in the checker.
-  const SENTENCE_RULES = [
-    { rule: "outfit", characters: ["sinta"],
-      pattern: /\b(red dress|dress|gown|hijab|high heels)\b/i,
-      expected: (c) => c.outfit.home,
-      suggestion: (c) => `Sinta never wears a dress or a hijab. Her locked outfit is a ${c.outfit.home}.`,
-      replacement: (c) => c.outfit.home },
-    { rule: "outfit", characters: ["nadia"],
-      pattern: /\b(hijab|red blazer)\b/i,
-      expected: (c) => c.outfit.home,
-      suggestion: (c) => `Nadia never wears a hijab or a red blazer at home. Her locked home outfit is a ${c.outfit.home}.`,
-      replacement: (c) => c.outfit.home },
-    { rule: "outfit", characters: ["fajar"], when: (t) => t.locationKind === "home",
-      pattern: /\b(tie|dasi|suit|blazer)\b/i,
-      expected: (c) => c.outfit.home,
-      suggestion: (c) => `At home Fajar wears a ${c.outfit.home}. A tie or a suit belongs to the office.`,
-      replacement: () => "dark polo shirt" },
-    { rule: "outfit", characters: ["fajar"], when: (t) => t.locationKind === "office",
-      pattern: /\bpolo\b/i,
-      expected: (c) => c.outfit.office,
-      suggestion: () => "At the office Fajar wears a crisp white shirt with a loosened dark tie. A polo shirt is what he wears at home.",
-      replacement: () => "white shirt with a loosened dark tie" },
-    { rule: "outfit", characters: ["rudi"],
-      pattern: /\btie\b/i,
-      expected: () => "no tie, light blue shirt with rolled-up sleeves",
-      suggestion: () => "Rudi never wears a tie. His locked outfit is a light blue shirt with rolled-up sleeves and no tie.",
-      replacement: () => "no tie" },
-    { rule: "greeting", characters: ["sinta"],
-      pattern: /\bKak\b/i,
-      expected: () => "\"Mbak\"",
-      suggestion: () => "Sinta calls Nadia \"Mbak\", never \"Kak\".",
-      replacement: () => "Mbak" },
-    { rule: "relationship",
-      check: (s) => {
-        const rel = s.match(/\b(Nadia)\b[^.]{0,50}?\bcousin of Sinta\b/i)
-          || s.match(/\b(Fajar)\b[^.]{0,50}?\b(husband of Sinta|married to Sinta)\b/i)
-          || s.match(/\b(Sinta)\b[^.]{0,50}?\b(wife of Fajar|married to Fajar)\b/i);
-        if (!rel) return null;
-        return { found: rel[0],
-          expected: "Sinta is Nadia's cousin; Fajar is Nadia's husband.",
-          suggestion: "The relationship is swapped: Sinta is Nadia's cousin, and Fajar is Nadia's husband, not Sinta's.",
-          replacement: "Sinta, Nadia's cousin" };
-      } },
-    { rule: "physical",
-      check: (s, c) => {
-        if (!c.heightCm) return null;
-        const m = s.match(/(\d{2,3})\s*cm/);
-        if (!m || Number(m[1]) === c.heightCm) return null;
-        return { found: m[0],
-          expected: `${c.heightCm} cm`,
-          suggestion: `${c.name} is ${c.heightCm} cm tall in the locked character sheet, not ${m[1]} cm.`,
-          replacement: `${c.heightCm} cm` };
-      } },
-    { rule: "physical",
-      check: (s, c) => {
-        const ageMatch = s.match(/(\d{2})-year-old|aged (\d{2})|(\d{2}) years old|,\s*(\d{2})\b/);
-        if (!ageMatch) return null;
-        const age = Number(ageMatch[1] || ageMatch[2] || ageMatch[3] || ageMatch[4]);
-        if (age === c.age) return null;
-        return { found: ageMatch[0],
-          expected: `${c.age} years old`,
-          suggestion: `${c.name} is ${c.age} in the locked character sheet, not ${age}.`,
-          replacement: `${c.age} years old` };
-      } },
-    { rule: "physical", characters: ["fajar", "rudi"],
-      pattern: /\blong hair\b/i,
-      expected: (c) => c.hair,
-      suggestion: (c) => `${c.name} has ${c.hair} in the locked character sheet.`,
-      replacement: (c) => c.hair },
-    { rule: "physical", characters: ["nadia"],
-      pattern: /\bshort hair\b/i,
-      expected: (c) => c.hair,
-      suggestion: (c) => `Nadia has ${c.hair} in the locked character sheet.`,
-      replacement: (c) => c.hair },
-    { rule: "physical", characters: ["sinta"],
-      pattern: /\blong hair past (her|his) shoulders\b/i,
-      expected: (c) => c.hair,
-      suggestion: (c) => `Sinta has ${c.hair} in the locked character sheet, not long hair past her shoulders.`,
-      replacement: (c) => c.hair },
-    { rule: "physical",
-      pattern: /\b(blonde|blond|brown|red) hair\b/i,
-      expected: () => "black hair",
-      suggestion: (c) => `${c.name} has black hair in the locked character sheet.`,
-      replacement: () => "black hair" },
-    { rule: "prop", characters: ["rudi"],
-      check: (s) => {
-        const m = s.match(/watch[^.]{0,60}?\bright\b/i)
-          || s.match(/\bright (wrist|hand)[^.]{0,40}?watch/i);
-        if (!m) return null;
-        return { found: m[0],
-          expected: "black watch on his left wrist",
-          suggestion: "Rudi wears his black watch on his left wrist, never the right.",
-          replacement: "black watch on his left wrist" };
-      } },
-    { rule: "relationship",
-      check: (s, c) => {
-        const selfId = s.match(/\bI am (Fajar|Nadia|Sinta|Rudi)\b/i);
-        if (!selfId || selfId[1].toLowerCase() === c.id) return null;
-        return { found: selfId[0],
-          expected: `the speaker is ${c.name}`,
-          suggestion: `The line is spoken by ${c.name}, so it cannot say "I am ${selfId[1]}".`,
-          replacement: `I am ${c.name}` };
-      } },
-  ];
-
-  // Check one sentence of prose against the character rules.
-  // `attributed` are the character ids the sentence is about (mentioned names, plus
-  // the dialogue speaker when the sentence is a dialogue line). Each character
-  // runs every rule in table order, so the findings keep the order the old
-  // branch-per-character code produced.
-  const checkSentence = (sentence, attributed, scene, target) => {
-    for (const charId of attributed) {
-      const c = CHARACTER_BY_ID[charId];
-      if (!c) continue;
-      for (const rule of SENTENCE_RULES) {
-        if (rule.characters && !rule.characters.includes(charId)) continue;
-        if (rule.when && !rule.when(target)) continue;
-        const hit = rule.pattern
-          ? patternHit(sentence, rule.pattern, rule.expected(c), rule.suggestion(c), rule.replacement(c))
-          : rule.check(sentence, c, target);
-        if (!hit) continue;
-        add(rule.rule, charId, scene, hit.found, hit.expected, hit.suggestion,
-          { search: hit.found, replacement: hit.replacement, target });
-      }
-    }
-  };
-
-  const scanText = (text, scene, targetBase) => {
-    for (const sentence of splitSentences(text)) {
-      const attributed = namesMentioned(sentence);
-      if (targetBase.speaker) attributed.add(targetBase.speaker);
-      if (attributed.size) checkSentence(sentence, attributed, scene, targetBase);
-    }
-  };
-
-  const scanScene = (scene) => {
-    const kind = locationKind(scene.location);
-    const target = (field) => ({ kind: "action", scene: scene.id, field, locationKind: kind });
-    if (scene.action) scanText(scene.action, scene.id, target("action"));
-    if (scene.insert) scanText(scene.insert, scene.id, target("insert"));
-    (scene.dialogue || []).forEach((d, lineIndex) => {
-      const speakerId = String(d.speaker || "").toLowerCase();
-      const t = { kind: "dialogue", scene: scene.id, lineIndex, locationKind: kind, speaker: speakerId };
-      for (const sentence of splitSentences(d.line)) {
-        const attributed = namesMentioned(sentence);
-        attributed.add(speakerId);
-        if (attributed.size) checkSentence(sentence, attributed, scene.id, t);
-      }
-      // (e) Dialogue line longer than 12 words.
-      const words = countWords(d.line);
-      if (words > 12) {
-        const first12 = String(d.line).trim().split(/\s+/).slice(0, 12).join(" ");
-        add("dialogue-length", speakerId || null, scene.id, d.line,
-          "at most 12 words per dialogue line",
-          `This line has ${words} words. Dialogue lines are at most 12 words (Zefan Raka style: 5-8 ideal).`,
-          { search: d.line, replacement: first12, target: t });
-      }
-    });
-  };
-
-  if (draft.preview) scanScene(draft.preview);
-  for (const scene of draft.scenes || []) scanScene(scene);
-
-  // Free-form draft text: each line is one unit; a "NAME:" prefix sets the speaker.
-  if (draft.draftText && String(draft.draftText).trim()) {
-    const lines = String(draft.draftText).split(/\n+/).map((s) => s.trim()).filter(Boolean);
-    lines.forEach((rawLine, lineIndex) => {
-      const speakerMatch = rawLine.match(/^([A-Za-z]+)\s*:\s*(.+)$/);
-      const speakerId = speakerMatch ? speakerMatch[1].toLowerCase() : null;
-      const text = speakerMatch ? speakerMatch[2] : rawLine;
-      const t = { kind: "draftText", scene: "draft", lineIndex, locationKind: "other", speaker: speakerId };
-      for (const sentence of splitSentences(text)) {
-        const attributed = namesMentioned(sentence);
-        if (speakerId) attributed.add(speakerId);
-        if (attributed.size) checkSentence(sentence, attributed, "draft", t);
-      }
-      // A spoken line in draft text also gets the length rule.
-      if (speakerId && CHARACTER_BY_NAME[speakerId]) {
-        const words = countWords(text);
-        if (words > 12) {
-          const first12 = text.trim().split(/\s+/).slice(0, 12).join(" ");
-          add("dialogue-length", speakerId, "draft", text,
-            "at most 12 words per dialogue line",
-            `This line has ${words} words. Dialogue lines are at most 12 words (Zefan Raka style: 5-8 ideal).`,
-            { search: text, replacement: first12, target: t });
-        }
-      }
-    });
-  }
-  return findings;
+  return genericCheckContinuity(GENERIC_CHARACTERS, draft);
 }
 
 /**
  * Apply one finding's fix to a draft copy. Pure: returns a new draft object.
+ * Delegates to the community component.
  * :return: {ok: true, draft} or {ok: false, reason}.
  */
 export function applyFixToDraft(draft, finding) {
-  if (!finding || !finding.fix || !finding.fix.target) {
-    return { ok: false, reason: "That fix has nothing to apply." };
-  }
-  const next = JSON.parse(JSON.stringify(draft));
-  const { target, search, replacement } = finding.fix;
-  const replaceOnce = (text) => {
-    if (typeof text !== "string" || !text.includes(search)) return null;
-    return text.replace(search, replacement);
-  };
-  if (target.kind === "draftText") {
-    const lines = String(next.draftText || "").split("\n");
-    if (target.lineIndex >= lines.length) return { ok: false, reason: "That fix no longer matches the draft." };
-    const replaced = replaceOnce(lines[target.lineIndex]);
-    if (replaced === null) return { ok: false, reason: "That fix no longer matches the draft." };
-    lines[target.lineIndex] = replaced;
-    next.draftText = lines.join("\n");
-    return { ok: true, draft: next };
-  }
-  const scenes = target.scene === "preview" ? [next.preview] : (next.scenes || []);
-  const scene = scenes.find((s) => s && s.id === target.scene);
-  if (!scene) return { ok: false, reason: "That fix no longer matches the draft." };
-  if (target.kind === "dialogue") {
-    const d = (scene.dialogue || [])[target.lineIndex];
-    if (!d) return { ok: false, reason: "That fix no longer matches the draft." };
-    const replaced = replaceOnce(d.line);
-    if (replaced === null) return { ok: false, reason: "That fix no longer matches the draft." };
-    d.line = replaced;
-    return { ok: true, draft: next };
-  }
-  const replaced = replaceOnce(scene[target.field || "action"]);
-  if (replaced === null) return { ok: false, reason: "That fix no longer matches the draft." };
-  scene[target.field || "action"] = replaced;
-  return { ok: true, draft: next };
+  return genericApplyFixToDraft(draft, finding);
 }
 
-/**
- * Render the current draft as an exportable Markdown outline.
- */
 export function buildOutlineMarkdown(draft) {
   const theme = THEMES.find((t) => t.id === draft.theme) || THEMES[0];
   const out = [];
