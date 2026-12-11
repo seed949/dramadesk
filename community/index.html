@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Continuity Checker — DramaDesk community component</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #14181f; color: #e8eaf0; margin: 0; padding: 2rem 1rem; }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+  p { color: #aab0bd; line-height: 1.5; }
+  a { color: #7ec8e3; }
+  textarea { width: 100%; min-height: 180px; box-sizing: border-box; background: #1e242e; color: #e8eaf0; border: 1px solid #3a4353; border-radius: 8px; padding: .75rem; font: 1rem/1.5 system-ui, sans-serif; }
+  button { background: #2f6f8f; color: #fff; border: 0; border-radius: 8px; padding: .6rem 1rem; font-size: 1rem; cursor: pointer; margin: .5rem .5rem 0 0; }
+  button.secondary { background: #2a313d; }
+  #findings { margin-top: 1rem; }
+  .finding { background: #1e242e; border: 1px solid #3a4353; border-left: 4px solid #d9a441; border-radius: 8px; padding: .75rem 1rem; margin-bottom: .75rem; }
+  .finding h2 { font-size: 1rem; margin: 0 0 .25rem; }
+  .finding p { margin: .25rem 0; }
+  .finding code { color: #f0c674; }
+  .clean { color: #7ec98f; font-weight: 600; }
+  .meta { font-size: .85rem; color: #8a93a5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Continuity Checker</h1>
+  <p>A deterministic, zero-key continuity checker for serial-drama drafts. Paste a
+  draft below; it is checked in your browser against the locked DramaDesk
+  character sheet (Fajar, Nadia, Sinta, Rudi) — nothing is sent anywhere.
+  The sample draft has three deliberate mistakes. Find them, then fix each
+  with one click.</p>
+  <p class="meta">Standalone component: <a href="./continuity-checker.js">continuity-checker.js</a>
+  · <a href="./README.md">README</a> · <a href="../">DramaDesk studio</a> · MIT License</p>
+  <textarea id="draft" aria-label="Draft text">Scene 1 — Dining room, morning. Sinta walks in wearing a red dress.
+SINTA: "Kak, are you angry with me because I stayed out so late last night without telling you anything at all?"</textarea>
+  <div>
+    <button id="run">Run continuity check</button>
+    <button id="clean" class="secondary">Load a clean draft</button>
+  </div>
+  <div id="findings" aria-live="polite"></div>
+  <script type="module">
+    import { checkContinuity, applyFixToDraft } from "./continuity-checker.js";
+    import { GENERIC_CHARACTERS } from "../drama-data.js";
+
+    const draftBox = document.querySelector("#draft");
+    const findingsBox = document.querySelector("#findings");
+    let draft = { scenes: [], draftText: draftBox.value };
+    let findings = [];
+
+    function el(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text != null) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function render() {
+      findingsBox.replaceChildren();
+      if (!findings.length) {
+        findingsBox.append(el("p", "No continuity findings. The draft matches the locked character sheet.", "clean"));
+        return;
+      }
+      findingsBox.append(el("p", `${findings.length} continuity finding(s).`, "meta"));
+      for (const finding of findings) {
+        const card = el("div", null, "finding");
+        card.append(el("h2", `${finding.rule} — ${finding.character || "general"} (${finding.scene})`));
+        const found = el("p");
+        found.append("Found: ", el("code", finding.found));
+        card.append(found);
+        card.append(el("p", `Expected: ${finding.expected}`));
+        card.append(el("p", finding.suggestion));
+        const fixButton = el("button", "Apply fix");
+        fixButton.addEventListener("click", () => {
+          const applied = applyFixToDraft(draft, finding);
+          if (!applied.ok) return;
+          draft = applied.draft;
+          draftBox.value = draft.draftText;
+          findings = checkContinuity(GENERIC_CHARACTERS, draft);
+          render();
+        });
+        card.append(fixButton);
+        findingsBox.append(card);
+      }
+    }
+
+    document.querySelector("#run").addEventListener("click", () => {
+      draft = { scenes: [], draftText: draftBox.value };
+      findings = checkContinuity(GENERIC_CHARACTERS, draft);
+      render();
+    });
+    document.querySelector("#clean").addEventListener("click", () => {
+      draftBox.value = "Scene 1 — Dining room, morning. Nadia waits with cold tea.";
+      draft = { scenes: [], draftText: draftBox.value };
+      findings = checkContinuity(GENERIC_CHARACTERS, draft);
+      render();
+    });
+    findings = checkContinuity(GENERIC_CHARACTERS, draft);
+    render();
+  </script>
+</main>
+</body>
+</html>
