@@ -49,6 +49,16 @@ index.html                 studio page (theme, structure, dialogue, characters,
 styles.css                 dark studio theme + assistant styles
 script.js                  page object App.page: state, operations, rendering
 drama-data.js              real data + deterministic Continuity Checker (no DOM)
+                           — the checker itself lives in community/
+                           continuity-checker.js; this file supplies the sheet
+                           and re-exports checkContinuity/applyFixToDraft
+community/
+  continuity-checker.js    standalone community component: the same checker as
+                           a generic, zero-dependency module for any site's cast
+  continuity-checker.test.mjs  11 tests: differential vs drama-data.js + generic sheets
+  index.html               zero-key demo page (paste a draft, run the check)
+  badge.svg                "continuity checked — DramaDesk" badge for other sites
+  README.md                component docs: sheet shape, API, rules, badge snippet
 site.js                    boots the assistant; GREETING + apply_fix dialog
                            (twin of character-sheet-desk/site.js: same mount
                            machinery, per-site GREETING/DIALOGS/reviewDetails;
@@ -105,6 +115,26 @@ points to this page. They do get the four reads `bridge/bridge-actions.js` share
 returns only facts the public page already shows. No write or irreversible action
 is shared with any peer.
 
+## Community component — Continuity Checker for any cast
+
+The deterministic Continuity Checker is published as a standalone,
+zero-dependency component other agentic sites can reuse with their own
+character sheet: `community/continuity-checker.js` (MIT). It is the same
+engine this studio runs — `drama-data.js` delegates its `checkContinuity` /
+`applyFixToDraft` to it, and `community/continuity-checker.test.mjs` proves
+the two agree finding for finding on DramaDesk's own sheet and Episode 9
+draft (11 component tests, 29 studio tests, all passing).
+
+- **Live demo (zero-key):** https://seed949.github.io/dramadesk/community/
+- **Badge** (one line, links to the demo):
+  `<a href="https://seed949.github.io/dramadesk/community/"><img src="https://seed949.github.io/dramadesk/community/badge.svg" alt="continuity checked — DramaDesk"></a>`
+- **Docs:** `community/README.md` (sheet shape, API, rules).
+
+One deliberate fix shipped with the extraction: the old relationship rule
+pattern-matched fixed phrases and flagged even true statements ("Nadia is
+the cousin of Sinta" — cousin is symmetric). The component checks the claim
+against the sheet, so only a genuinely swapped relationship is flagged.
+
 ## Linked site — Character Sheet Desk (partner)
 
 - **Partner network URL (production):** `https://seed949.github.io/character-sheet-desk/character_sheet_desk`
@@ -141,6 +171,9 @@ node ~/workspace/custom-skills/agentify-website/scripts/build_network.mjs dramad
 
 # Tests (29 pass, 0 fail):
 node --test "tests/*.test.mjs"
+
+# Community component tests (11 pass, 0 fail):
+node --test "community/*.test.mjs"
 
 # Serve (in another shell), then check the partner callability of this site:
 node ~/workspace/custom-skills/agentify-website/scripts/serve_site.mjs . --port 8080 --open-as 127.0.0.1
