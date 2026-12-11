@@ -104,9 +104,32 @@ error.
   (single-threaded, no awaits in between), so the re-checks prove nothing
   and the duplicated find is a second owner of "which finding is this".
 
+### D5 — the community component: extract the checker vs. badge-only (11 Dec 2026)
+
+- **A (chosen): extract the checker as a standalone generic module
+  (`community/continuity-checker.js`) + demo page + badge, and rewire
+  `drama-data.js` to delegate to it.** The component is the production
+  checker, not a copy: one engine, proved by differential tests (same
+  findings on DramaDesk's sheet and Episode 9 draft). Any site can drop the
+  file in with its own cast; the demo page lets visitors try it with no key.
+- **B (rejected): a badge that calls DramaDesk's live bridge action
+  cross-origin.** Depends on this site being up, needs the consent-card flow
+  for a read, and is not reusable offline. A file is strictly more reusable
+  than a live dependency.
+- **C (rejected): keep the checker DramaDesk-only and ship only the badge
+  snippet.** Cheaper, but the badge would advertise a capability nobody else
+  can use — the "Potential Impact" criterion counts tools actually shared
+  with the community, not links.
+- Verified: 11 component tests + 29 studio tests, all passing after the
+  rewire; one deliberate behaviour change (relationship claims are now
+  checked against the sheet, so true statements pass — the old fixed-phrase
+  rule flagged "Nadia is the cousin of Sinta" even though cousin is
+  symmetric; no existing test covered it).
+
 ## Verification
 
 ```shell
 node --test "tests/*.test.mjs"   # 29 tests, all passing
+node --test "community/*.test.mjs"   # 11 tests, all passing (component + differential)
 node --check drama-data.js script.js site.js site-actions.js bridge/bridge-actions.js
 ```
