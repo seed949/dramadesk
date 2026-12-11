@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="20" role="img" aria-label="continuity checked — DramaDesk">
+  <title>continuity checked — DramaDesk</title>
+  <clipPath id="round"><rect width="196" height="20" rx="3"/></clipPath>
+  <g clip-path="url(#round)">
+    <rect width="118" height="20" fill="#555"/>
+    <rect x="118" width="78" height="20" fill="#2f6f8f"/>
+  </g>
+  <g fill="#fff" font-family="Verdana, Geneva, sans-serif" font-size="11">
+    <text x="7" y="14">continuity checked</text>
+    <text x="125" y="14">DramaDesk</text>
+  </g>
+</svg>
