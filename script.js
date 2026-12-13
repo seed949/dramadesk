@@ -136,14 +136,34 @@ export class App {
     this.renderOutline();
   }
 
+  /**
+   * Describe a character's locked outfits, one part per context the sheet
+   * actually defines (home, office, out). Contexts with the same outfit
+   * collapse into one part, so a missing context never prints "undefined"
+   * and an identical outfit is not repeated.
+   *
+   * :param character: One entry of CHARACTERS.
+   * :return: The outfit sentence for the character card.
+   */
+  static outfitText(character) {
+    const labels = { home: "At home", office: "At work", out: "Out" };
+    const parts = [];
+    for (const [context, label] of Object.entries(labels)) {
+      const outfit = character.outfit[context];
+      if (outfit && !parts.some((part) => part.outfit === outfit)) {
+        parts.push({ label, outfit });
+      }
+    }
+    if (parts.length === 1) return parts[0].outfit;
+    return parts.map((part) => `${part.label}: ${part.outfit}.`).join(" ");
+  }
+
   renderCharacters() {
     this.characterSheets.replaceChildren();
     for (const c of CHARACTERS) {
       const card = App.element("article", undefined, "character-card");
       card.append(App.element("h3", `${c.name}, ${c.age} — ${c.role}`));
-      const outfit = c.outfit.home === c.outfit.office
-        ? c.outfit.home
-        : `At home: ${c.outfit.home}. At work: ${c.outfit.office}.`;
+      const outfit = App.outfitText(c);
       card.append(App.element("p", `${c.heightCm ? `${c.heightCm} cm, ` : ""}${c.build}, ${c.hair}, ${c.face}, ${c.skin}.`));
       card.append(App.element("p", `Locked outfit — ${outfit}`));
       card.append(App.element("p", `Signature prop: ${c.signatureProp}.`));
