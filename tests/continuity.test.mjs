@@ -225,3 +225,15 @@ test("the bridge shares the four reads with any caller, and its check needs no p
   assert.equal(applied.ok, true);
   assert.ok(!applied.draft.draftText.includes("red dress"));
 });
+
+test("character cards never print undefined for a missing outfit context", async () => {
+  const { App } = await import("../script.js");
+  const app = new App();
+  app.renderCharacters();
+  const text = app.characterSheets.children
+    .flatMap((card) => card.children.map((node) => node.textContent))
+    .join("\n");
+  assert.ok(!text.includes("undefined"), text);
+  assert.match(text, /Nadia[\s\S]*Out: modest soft-coloured dress/);
+  assert.match(text, /Fajar[\s\S]*At work: crisp white office shirt/);
+});
