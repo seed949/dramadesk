@@ -41,7 +41,7 @@
     # This URL works only on this machine. Before hosting, put the partner's https
     # network URL here and in "tools", and its origin in allowed_peers.
     "link_labels": {
-        "https://seed949.github.io/character-sheet-desk/character_sheet_desk": "Character Sheet Desk"
+        "https://cdn.statically.io/gh/seed949/character-sheet-desk@main/character_sheet_desk": "Character Sheet Desk"
     },
 
     "commondefs": {
@@ -112,7 +112,7 @@ How to work:
 - For episode structure and story beats, ask story_architect for a plan built from the beat library.
 - For dialogue lines and acting notes, ask dialogue_coach for lines of at most 12 words.
 - For continuity mistakes, ask continuity_checker to run the deterministic check and name the fix.
-- For locked character facts, ask character_sheet_desk_character_sheet_desk for the character sheet it keeps.
+- For locked character facts, ask gh_seed949_character_sheet_desk_main_character_sheet_desk for the character sheet it keeps.
 {partner_rules}
 {cruse_rules}
 """,
@@ -121,7 +121,7 @@ How to work:
                 "story_architect",
                 "dialogue_coach",
                 "continuity_checker",
-                "https://seed949.github.io/character-sheet-desk/character_sheet_desk"
+                "https://cdn.statically.io/gh/seed949/character-sheet-desk@main/character_sheet_desk"
             ]
         },
         {

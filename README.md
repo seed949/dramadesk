@@ -137,7 +137,7 @@ against the sheet, so only a genuinely swapped relationship is flagged.
 
 ## Linked site — Character Sheet Desk (partner)
 
-- **Partner network URL (production):** `https://seed949.github.io/character-sheet-desk/character_sheet_desk`
+- **Partner network URL (production):** `https://cdn.statically.io/gh/seed949/character-sheet-desk@main/character_sheet_desk`
 - **Label on the consent card:** "Character Sheet Desk".
 
 Serve the partner site on the other host name, so the key cookie does not reach it:

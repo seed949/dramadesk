@@ -107,7 +107,7 @@ export const HOUSE_RULES = {
 export const PARTNER = {
   label: "Character Sheet Desk",
   network: "character_sheet_desk",
-  networkUrl: "https://seed949.github.io/character-sheet-desk/character_sheet_desk",
+  networkUrl: "https://cdn.statically.io/gh/seed949/character-sheet-desk@main/character_sheet_desk",
   pageUrl: "https://seed949.github.io/character-sheet-desk/",
 };
 

@@ -18,7 +18,7 @@
     "version": 1
   },
   "link_labels": {
-    "https://seed949.github.io/character-sheet-desk/character_sheet_desk": "Character Sheet Desk"
+    "https://cdn.statically.io/gh/seed949/character-sheet-desk@main/character_sheet_desk": "Character Sheet Desk"
   },
   "commondefs": {
     "replacement_strings": {
@@ -46,12 +46,12 @@
           ]
         }
       },
-      "instructions": "\nYou are the assistant on the {site_name} website. You help visitors build 60-second Indonesian family-drama episode outlines: picking a theme, structuring the preview and 12 scenes, writing short dialogue, checking continuity against the locked character sheet, and exporting the outline as Markdown.\n{grounding_rules}\nHow to work:\n- For episode structure and story beats, ask story_architect for a plan built from the beat library.\n- For dialogue lines and acting notes, ask dialogue_coach for lines of at most 12 words.\n- For continuity mistakes, ask continuity_checker to run the deterministic check and name the fix.\n- For locked character facts, ask character_sheet_desk_character_sheet_desk for the character sheet it keeps.\n{partner_rules}\n{cruse_rules}\n",
+      "instructions": "\nYou are the assistant on the {site_name} website. You help visitors build 60-second Indonesian family-drama episode outlines: picking a theme, structuring the preview and 12 scenes, writing short dialogue, checking continuity against the locked character sheet, and exporting the outline as Markdown.\n{grounding_rules}\nHow to work:\n- For episode structure and story beats, ask story_architect for a plan built from the beat library.\n- For dialogue lines and acting notes, ask dialogue_coach for lines of at most 12 words.\n- For continuity mistakes, ask continuity_checker to run the deterministic check and name the fix.\n- For locked character facts, ask gh_seed949_character_sheet_desk_main_character_sheet_desk for the character sheet it keeps.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
         "story_architect",
         "dialogue_coach",
         "continuity_checker",
-        "https://seed949.github.io/character-sheet-desk/character_sheet_desk"
+        "https://cdn.statically.io/gh/seed949/character-sheet-desk@main/character_sheet_desk"
       ]
     },
     {
